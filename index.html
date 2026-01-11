@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Neon</title>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Arial', sans-serif;
+    background: radial-gradient(circle at top, #1b1f6b, #05051a);
+    color:white;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.hidden{display:none;}
+
+.container{
+    width:100%;
+    max-width:380px;
+    text-align:center;
+}
+
+/* Buttons */
+.btn{
+    padding:15px;
+    margin:10px auto;
+    width:80%;
+    font-size:18px;
+    border-radius:12px;
+    border:2px solid #00e5ff;
+    background:rgba(0,0,0,0.3);
+    color:#00e5ff;
+    cursor:pointer;
+    box-shadow:0 0 15px #00e5ff;
+}
+.btn.gold{
+    border-color:#ffcc00;
+    color:#ffcc00;
+    box-shadow:0 0 15px #ffcc00;
+}
+
+/* Board */
+.board{
+    margin:20px auto;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    padding:10px;
+    border:2px solid #00e5ff;
+    border-radius:15px;
+    box-shadow:0 0 25px #00e5ff;
+}
+
+.cell{
+    aspect-ratio:1/1;
+    font-size:48px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:rgba(255,255,255,0.05);
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.cell.o{
+    color:#4fc3f7;
+    text-shadow:0 0 15px #4fc3f7;
+}
+.cell.x{
+    color:#ff8a80;
+    text-shadow:0 0 15px #ff8a80;
+}
+
+#status{
+    margin-top:10px;
+    font-size:18px;
+}
+
+/* Winning line */
+.line{
+    position:absolute;
+    width:260px;
+    height:4px;
+    background:#00e5ff;
+    box-shadow:0 0 15px #00e5ff;
+    transform-origin:left;
+}
+
+@media(max-width:400px){
+    .cell{font-size:38px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home">
+    <h1>START GAME</h1>
+    <button class="btn" onclick="openMode()">Start Game</button>
+</div>
+
+<!-- MODE -->
+<div id="mode" class="hidden">
+    <h2>SELECT MODE</h2>
+    <button class="btn" onclick="startGame(false)">👤 VS 💻</button>
+    <button class="btn gold" onclick="startGame(true)">👤 VS 👤</button>
+</div>
+
+<!-- GAME -->
+<div id="game" class="hidden">
+    <div style="position:relative">
+        <div class="board" id="board"></div>
+        <div id="winLine"></div>
+    </div>
+    <div id="status">Player O Turn</div>
+    <button class="btn" onclick="resetGame()">Restart</button>
+</div>
+
+</div>
+
+<script>
+let board=["","","","","","","","",""];
+let current="O";
+let pvp=true;
+let active=true;
+
+const wins=[
+ [0,1,2,0],[3,4,5,0],[6,7,8,0],
+ [0,3,6,90],[1,4,7,90],[2,5,8,90],
+ [0,4,8,45],[2,4,6,-45]
+];
+
+function openMode(){
+ home.style.display="none";
+ mode.style.display="block";
+}
+
+function startGame(isPvp){
+ pvp=isPvp;
+ mode.style.display="none";
+ game.style.display="block";
+ drawBoard();
+}
+
+function drawBoard(){
+ boardDiv.innerHTML="";
+ board.forEach((v,i)=>{
+   let c=document.createElement("div");
+   c.className="cell "+(v=="O"?"o":v=="X"?"x":"");
+   c.innerText=v;
+   c.onclick=()=>play(i);
+   boardDiv.appendChild(c);
+ });
+}
+
+function play(i){
+ if(board[i]||!active) return;
+ board[i]=current;
+ drawBoard();
+ if(checkWin()){
+   status.innerText=current+" Wins 🎉";
+   active=false;
+   return;
+ }
+ if(!board.includes("")){
+   status.innerText="Draw 😐";
+   active=false;
+   return;
+ }
+ current=current=="O"?"X":"O";
+ status.innerText="Player "+current+" Turn";
+ if(!pvp && current=="X") setTimeout(aiMove,500);
+}
+
+function aiMove(){
+ let empty=board.map((v,i)=>v==""?i:null).filter(v=>v!==null);
+ let r=empty[Math.floor(Math.random()*empty.length)];
+ play(r);
+}
+
+function checkWin(){
+ for(let [a,b,c,angle] of wins){
+   if(board[a]&&board[a]==board[b]&&board[a]==board[c]){
+     drawLine(a,c,angle);
+     return true;
+   }
+ }
+ return false;
+}
+
+function drawLine(start,end,angle){
+ let line=document.getElementById("winLine");
+ line.className="line";
+ let pos=[40,130,220];
+ let x=pos[start%3], y=pos[Math.floor(start/3)];
+ line.style.transform=`translate(${x}px,${y}px) rotate(${angle}deg)`;
+}
+
+function resetGame(){
+ board=["","","","","","","","",""];
+ current="O";
+ active=true;
+ status.innerText="Player O Turn";
+ winLine.className="";
+ drawBoard();
+}
+
+const boardDiv=document.getElementById("board");
+const status=document.getElementById("status");
+</script>
+
+</body>
+</html>
